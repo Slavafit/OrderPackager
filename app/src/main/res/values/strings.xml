@@ -241,6 +241,8 @@
     <string name="catalog_save_error">Не удалось сохранить состав. Повторите попытку.</string>
     <string name="report_product_totals">Итого по товарам</string>
     <string name="report_missing_quantities">У старых позиций нет количества товаров; они не включены в итог.</string>
+    <string name="report_composition_by_cyclic_client">Состав по фамилиям из циклического списка</string>
+    <string name="report_cyclic_client_composition">%1$s: %2$s</string>
     <string name="composition_client">Состав: %1$s</string>
     <string name="composition_stats">Категорий: %1$d · Количество: %2$d</string>
     <string name="catalog_new_product">+ Новый товар</string>

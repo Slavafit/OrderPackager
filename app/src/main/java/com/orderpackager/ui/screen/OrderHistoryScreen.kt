@@ -131,6 +131,9 @@ fun OrderHistoryScreen(
                             val allPositions = orders.flatMap {
                                 positionsCache[it.id] ?: vm.getPositions(it.id)
                             }
+                            sb.appendLine(context.getString(R.string.report_composition_by_cyclic_client))
+                            sb.appendLine(ShareHelper.buildCompositionByCyclicClient(context, allPositions))
+                            sb.appendLine("═══════════════════")
                             sb.appendLine(context.getString(R.string.report_product_totals))
                             sb.appendLine(ShareHelper.buildProductTotals(context, allPositions))
                             sb.appendLine("═══════════════════")

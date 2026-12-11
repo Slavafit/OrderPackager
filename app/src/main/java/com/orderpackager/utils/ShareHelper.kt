@@ -28,6 +28,10 @@ object ShareHelper {
         sb.appendLine(context.getString(R.string.report_date, date))
         sb.appendLine("──────────────────")
 
+        sb.appendLine(context.getString(R.string.report_composition_by_cyclic_client))
+        sb.appendLine(buildCompositionByCyclicClient(context, positions))
+
+        sb.appendLine("─────────────────")
         sb.appendLine(context.getString(R.string.report_product_totals))
         sb.appendLine(buildProductTotals(context, positions))
 
@@ -54,6 +58,25 @@ object ShareHelper {
                 append(context.getString(R.string.report_missing_quantities))
             }
         }
+    }
+
+    fun buildCompositionByCyclicClient(
+        context: Context,
+        positions: List<OrderPosition>
+    ): String = cyclicClientCompositions(positions) { buildComposition(context, it) }
+        .joinToString("\n") { (clientName, composition) ->
+        context.getString(
+            R.string.report_cyclic_client_composition,
+            clientName,
+            composition
+        )
+    }.ifBlank { context.getString(R.string.catalog_empty) }
+
+    internal fun cyclicClientCompositions(
+        positions: List<OrderPosition>,
+        compositionText: (OrderPosition) -> String
+    ): List<Pair<String, String>> = positions.map { position ->
+        position.cyclicItemName to compositionText(position)
     }
 
     fun share(context: Context, text: String) {
