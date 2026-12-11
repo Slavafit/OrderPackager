@@ -71,6 +71,30 @@ RELEASE_KEY_PASSWORD=пароль_ключа
 
 Для каждого следующего релиза увеличивайте `versionCode`.
 
+## GitHub Actions
+
+Workflow `.github/workflows/android-release.yml` запускает тесты и собирает
+подписанный AAB только по ручному запуску: **Actions → Build signed Android release → Run workflow**.
+Выберите ветку `main`. Для сборки без отправки оставьте `publish_to_play` выключенным.
+Для отправки во внутреннее тестирование включите `publish_to_play`.
+Перед первым запуском настройте ключ подписи и параметры приложения; автоматического
+запуска при push нет. `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` нужен только для отправки в Google Play.
+
+В **Settings → Secrets and variables → Actions** должны находиться секреты:
+
+```text
+ORDERPACKAGER_KEYSTORE_BASE64
+ORDERPACKAGER_KEYSTORE_PASSWORD
+ORDERPACKAGER_KEY_ALIAS
+ORDERPACKAGER_KEY_PASSWORD
+SUPABASE_URL
+SUPABASE_PUBLISHABLE_KEY
+GOOGLE_PLAY_SERVICE_ACCOUNT_JSON
+```
+
+Адрес политики задаётся как repository variable `PRIVACY_POLICY_URL`. Значения
+ключей и паролей нельзя добавлять в файлы репозитория.
+
 В приложение встроен офлайн-экран политики. Готовая HTML-копия для публикации:
 `docs/privacy-policy.html`. После размещения добавьте URL в `local.properties`:
 
