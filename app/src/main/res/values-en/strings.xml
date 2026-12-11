@@ -69,6 +69,8 @@
     <string name="prev">Previous</string>
     <string name="next">Next</string>
     <string name="composition">Contents</string>
+    <string name="printed_label_weight">Weight: %1$s kg</string>
+    <string name="printed_label_contents">Contents:</string>
     <string name="composition_required">Select the contents before printing the label</string>
     <string name="clothes">👔 Clothes</string>
     <string name="shoes">👟 Shoes</string>

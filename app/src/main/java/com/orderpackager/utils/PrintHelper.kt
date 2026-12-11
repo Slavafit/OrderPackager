@@ -45,10 +45,16 @@ object PrintHelper {
         }
 
         val date = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date())
+        val appLocale = context.resources.configuration.locales[0]
+        val weightText = context.getString(
+            R.string.printed_label_weight,
+            String.format(appLocale, "%.2f", weightKg)
+        )
         val zpl  = buildZpl(
             name = personName,
-            weightKg = weightKg,
+            weightText = weightText,
             composition = composition,
+            compositionTitle = context.getString(R.string.printed_label_contents),
             date = date,
             appInfo = buildAppInfo(context)
         )
@@ -163,16 +169,16 @@ object PrintHelper {
      *
      * Одна этикетка: ^PQ1
      */
-    private fun buildZpl(
+    internal fun buildZpl(
         name:        String,
-        weightKg:    Float,
+        weightText:  String,
         composition: String,
+        compositionTitle: String,
         date:        String,
         appInfo:     String
     ): String {
-        // Обрезаем строки — Zebra не переносит автоматически
-        val nameShort  = name.take(30)
-        val compShort  = composition.take(50)
+        val nameShort = normalizeLabelText(name).take(30)
+        val compositionText = normalizeLabelText(composition).take(240)
 
         return """
 ^XA
@@ -184,14 +190,14 @@ object PrintHelper {
 
 ^FO40,140^GB720,3,3^FS
 
-^FO40,165^A0N,50,50^FDВес: ${"%.2f".format(weightKg)} кг^FS
+^FO40,165^A0N,50,50^FD$weightText^FS
 
-^FO40,240^A0N,40,40^FDСостав:^FS
-^FO40,290^A0N,35,35^FD$compShort^FS
+^FO40,240^A0N,40,40^FD$compositionTitle^FS
+^FO40,290^A0N,35,35^FB720,6,8,L,0^FD$compositionText^FS
 
-^FO40,360^GB720,3,3^FS
+^FO40,590^GB720,3,3^FS
 
-^FO40,380^A0N,35,35^FD$date^FS
+^FO40,610^A0N,35,35^FD$date^FS
 
 ^FO40,1100^GB720,2,2^FS
 ^FO40,1120^A0N,28,28^FB720,1,0,C^FD$appInfo^FS
@@ -200,6 +206,12 @@ object PrintHelper {
 ^XZ
         """.trimIndent()
     }
+
+    private fun normalizeLabelText(value: String): String =
+        value.replace(Regex("\\s+"), " ")
+            .replace('^', ' ')
+            .replace('~', ' ')
+            .trim()
 
     private fun buildAppInfo(context: Context): String =
         "${context.getString(R.string.app_name)} ${BuildConfig.VERSION_NAME} - " +

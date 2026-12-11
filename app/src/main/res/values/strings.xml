@@ -68,6 +68,8 @@
     <string name="prev">Предыдущий</string>
     <string name="next">Следующий</string>
     <string name="composition">Состав</string>
+    <string name="printed_label_weight">Вес: %1$s кг</string>
+    <string name="printed_label_contents">Состав:</string>
     <string name="composition_required">Отметьте содержимое перед печатью этикетки</string>
     <string name="clothes">👔 Одежда</string>
     <string name="shoes">👟 Обувь</string>
