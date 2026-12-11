@@ -1,9 +1,6 @@
 name: Build signed Android release
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       publish_to_play:
@@ -72,7 +69,7 @@ jobs:
           } > local.properties
 
       - name: Test and build signed AAB
-        run: ./gradlew --no-daemon testDebugUnitTest lintRelease bundleRelease
+        run: bash gradlew --no-daemon testDebugUnitTest lintRelease bundleRelease
 
       - name: Verify AAB signature
         run: jarsigner -verify app/build/outputs/bundle/release/app-release.aab
