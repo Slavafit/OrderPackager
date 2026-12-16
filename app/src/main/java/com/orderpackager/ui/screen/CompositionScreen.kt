@@ -168,11 +168,19 @@ fun CompositionScreen(
                     }
                 }
                 categoryId == null -> {
-                    Text(stringResource(R.string.composition_stats, Composition.categoryCount(items), items.sumOf { it.quantity.toLong() }))
+                    Text(stringResource(R.string.composition_stats, Composition.productTypeCount(items), items.sumOf { it.quantity.toLong() }))
                     catalog.categories.sortedBy { it.sortOrder }.chunked(2).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { category ->
-                                Button(shape = MaterialTheme.shapes.medium, onClick = { categoryId = category.id }, modifier = Modifier.weight(1f).heightIn(min = 88.dp)) {
+                                Button(shape = MaterialTheme.shapes.medium, onClick = {
+                                    categoryId = category.id
+                                    if (category.id == "footwear" && catalog.products.any {
+                                            it.categoryId == category.id && it.id == "footwear"
+                                        }) {
+                                        productId = "footwear"
+                                        quantity = (items.firstOrNull { it.product.id == productId }?.quantity ?: 1).toString()
+                                    }
+                                }, modifier = Modifier.weight(1f).heightIn(min = 88.dp)) {
                                     Text(category.names.localized(language))
                                 }
                             }

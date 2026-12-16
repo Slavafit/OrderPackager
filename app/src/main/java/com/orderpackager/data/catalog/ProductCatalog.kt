@@ -43,8 +43,8 @@ object Composition {
     fun decode(json: String?): List<CompositionItem> =
         if (json.isNullOrBlank()) emptyList() else
             gson.fromJson(json, Array<CompositionItem>::class.java)?.toList().orEmpty()
-    fun categoryCount(items: List<CompositionItem>): Int =
-        items.filter { it.quantity > 0 }.map { it.product.categoryId }.distinct().size
+    fun productTypeCount(items: List<CompositionItem>): Int =
+        items.filter { it.quantity > 0 }.map { it.product.id }.distinct().size
     fun text(items: List<CompositionItem>, language: String): String = items.joinToString(", ") {
         val name = if (language == "en") it.product.reportNameEn else it.product.names.localized(language)
         val unit = if (it.quantity == 1) it.product.unitSingular else it.product.unitPlural

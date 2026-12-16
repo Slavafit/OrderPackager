@@ -225,7 +225,7 @@
     <string name="privacy_changes_body">При изменении обработки данных политика будет обновлена, а новая дата вступления в силу будет указана в приложении и в онлайн-версии.</string>
     <string name="privacy_open_online">Открыть актуальную версию онлайн</string>
 
-    <string name="composition_count">Состав (%1$d категорий)</string>
+    <string name="composition_count">Состав (%1$d)</string>
     <string name="catalog_back">Назад</string>
     <string name="catalog_list">Список</string>
     <string name="catalog_finish">Закончить</string>
@@ -244,7 +244,7 @@
     <string name="report_composition_by_cyclic_client">Состав по фамилиям из циклического списка</string>
     <string name="report_cyclic_client_composition">%1$s: %2$s</string>
     <string name="composition_client">Состав: %1$s</string>
-    <string name="composition_stats">Категорий: %1$d · Количество: %2$d</string>
+    <string name="composition_stats">Видов товаров: %1$d · Количество: %2$d</string>
     <string name="catalog_new_product">+ Новый товар</string>
     <string name="catalog_product_name">Название товара</string>
     <string name="catalog_report_name">Название для отчёта (на английском)</string>
@@ -256,4 +256,7 @@
     <string name="catalog_create_product">Создать</string>
     <string name="catalog_product_duplicate">Такой товар уже есть в этой категории.</string>
     <string name="catalog_sync_hint">Товар сохранится на устройстве и отправится в облако при синхронизации.</string>
+    <string name="box_tare">Вес пустой коробки (кг)</string>
+    <string name="tare_value">Вес коробки: %1$s кг</string>
+    <string name="box_saved">Настройки коробки сохранены</string>
 </resources>

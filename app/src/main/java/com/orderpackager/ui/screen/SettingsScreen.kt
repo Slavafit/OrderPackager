@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -112,6 +113,10 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+
+            BoxSettings { message ->
+                scope.launch { snackbarHostState.showSnackbar(message) }
             }
 
             // ─── Весы ─────────────────────────────────────────────────────────
@@ -285,4 +290,49 @@ private fun SettingsCard(
             content()
         }
     }
+}
+
+@Composable
+private fun BoxSettings(onSaved: (String) -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("packager_prefs", android.content.Context.MODE_PRIVATE) }
+    var length by rememberSaveable { mutableStateOf(prefs.getString("box_l", "70").orEmpty()) }
+    var width by rememberSaveable { mutableStateOf(prefs.getString("box_w", "50").orEmpty()) }
+    var height by rememberSaveable { mutableStateOf(prefs.getString("box_h", "45").orEmpty()) }
+    var tare by rememberSaveable { mutableStateOf(prefs.getFloat("box_tare_kg", 0f).toString()) }
+    val kg = tare.replace(',', '.').toFloatOrNull()
+    val valid = listOf(length, width, height).all { (it.toIntOrNull() ?: 0) > 0 } &&
+        kg != null && kg.isFinite() && kg >= 0f
+
+    SettingsCard(Icons.Default.Inventory2, stringResource(R.string.box_size)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DimField(stringResource(R.string.box_l), length, { length = it }, Modifier.weight(1f))
+            DimField(stringResource(R.string.box_w), width, { width = it }, Modifier.weight(1f))
+            DimField(stringResource(R.string.box_h), height, { height = it }, Modifier.weight(1f))
+        }
+        OutlinedTextField(
+            value = tare, onValueChange = { tare = it },
+            label = { Text(stringResource(R.string.box_tare)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true, modifier = Modifier.fillMaxWidth()
+        )
+        Button(
+            onClick = {
+                prefs.edit().putString("box_l", length).putString("box_w", width)
+                    .putString("box_h", height).putFloat("box_tare_kg", checkNotNull(kg)).apply()
+                onSaved(context.getString(R.string.box_saved))
+            },
+            enabled = valid, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()
+        ) { Text(stringResource(R.string.save)) }
+    }
+}
+
+@Composable
+private fun DimField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier) {
+    OutlinedTextField(
+        value = value, onValueChange = onChange,
+        label = { Text(label) },
+        modifier = modifier, singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+    )
 }

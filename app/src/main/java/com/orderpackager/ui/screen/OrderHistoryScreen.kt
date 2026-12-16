@@ -45,6 +45,8 @@ class OrderHistoryViewModel(private val repo: AppRepository) : ViewModel() {
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    suspend fun todayOrders() = repo.getTodayOrders().first()
+
     fun toggleShowAll() { _showAll.value = !_showAll.value }
 
     suspend fun getPositions(orderId: Long) = repo.getPositionsForOrderOnce(orderId)
@@ -125,25 +127,25 @@ fun OrderHistoryScreen(
                     // Поделиться отчётом
                     IconButton(onClick = {
                         scope.launch {
-                            val sb = StringBuilder()
-                            sb.appendLine(context.getString(R.string.daily_report_for, today))
-                            sb.appendLine("═══════════════════")
-                            val allPositions = orders.flatMap {
-                                positionsCache[it.id] ?: vm.getPositions(it.id)
+                            val day = dateFmt.format(Date())
+                            val todaysOrders = vm.todayOrders().filter { dateFmt.format(Date(it.createdAt)) == day }
+                            if (todaysOrders.isEmpty()) {
+                                android.widget.Toast.makeText(context, R.string.no_orders_today, android.widget.Toast.LENGTH_SHORT).show()
+                                return@launch
                             }
-                            sb.appendLine(context.getString(R.string.report_composition_by_cyclic_client))
-                            sb.appendLine(ShareHelper.buildCompositionByCyclicClient(context, allPositions))
-                            sb.appendLine("═══════════════════")
-                            sb.appendLine(context.getString(R.string.report_product_totals))
-                            sb.appendLine(ShareHelper.buildProductTotals(context, allPositions))
-                            sb.appendLine("═══════════════════")
-                            val grand = allPositions.sumOf { it.weightKg.toDouble() }
-                            sb.appendLine(context.getString(
-                                R.string.daily_report_total_line,
-                                orders.size,
-                                "%.2f".format(grand)
+                            val report = StringBuilder(context.getString(R.string.daily_report_for, day))
+                            var total = 0.0
+                            for (order in todaysOrders) {
+                                val positions = vm.getPositions(order.id)
+                                total += positions.sumOf { it.weightKg.toDouble() }
+                                report.appendLine().appendLine("═══════════════════")
+                                report.append(ShareHelper.buildOrderText(context, order, positions))
+                            }
+                            report.appendLine().appendLine("═══════════════════")
+                            report.append(context.getString(
+                                R.string.daily_report_total_line, todaysOrders.size, "%.2f".format(total)
                             ))
-                            ShareHelper.share(context, sb.toString())
+                            ShareHelper.share(context, report.toString())
                         }
                     }) {
                         Icon(Icons.Default.Share, null, tint = MaterialTheme.colorScheme.onPrimary)

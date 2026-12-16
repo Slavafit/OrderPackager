@@ -1,5 +1,7 @@
 package com.orderpackager.utils
 
+import com.orderpackager.data.db.entity.OrderPosition
+import com.orderpackager.ui.screen.CompletionState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -7,6 +9,14 @@ import org.junit.Test
 import java.util.Calendar
 
 class BoxLabelTest {
+    @Test
+    fun `summary adds tare once for multiple positions`() {
+        val first = OrderPosition(orderId = 1, cyclicItemId = 1, cyclicItemName = "A", weightKg = 2f)
+        val state = CompletionState(positions = listOf(first, first.copy(cyclicItemId = 2, weightKg = 3f)))
+        assertEquals(5f, state.totalWeight, 0.001f)
+        assertEquals(5.45f, state.copy(tareKg = 0.45f).totalWeight, 0.001f)
+    }
+
 
     @Test
     fun `box number contains NBX date time four random digits and B suffix`() {
@@ -46,7 +56,7 @@ class BoxLabelTest {
         assertTrue(zpl.contains("^FO60,515^A0N,72,72^FDBatch: LOTE-77^FS"))
         assertTrue(zpl.contains("Weight total: 18.86 kg"))
         assertTrue(zpl.contains("Sizes: 70x45x50 cm"))
-        assertTrue(zpl.contains("^BQN,2,8^FDLA,$boxNumber^FS"))
+        assertTrue(zpl.contains("^BQN,2,9^FDLA,$boxNumber^FS"))
         assertTrue(zpl.contains("^FO315,1055^A0N,34,34^FDOrder Packer^FS"))
         assertTrue(zpl.contains("^FO315,1105^A0N,27,27^FDVersion v1.13^FS"))
         assertTrue(zpl.contains("^FO315,1145^A0N,27,27^FDViacheslav Fitlin^FS"))
