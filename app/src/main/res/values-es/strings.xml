@@ -225,7 +225,7 @@
     <string name="privacy_changes_body">Si cambia el tratamiento de datos, se actualizará esta política y se mostrará una nueva fecha en la aplicación y versión en línea.</string>
     <string name="privacy_open_online">Abrir la política actual en línea</string>
 
-    <string name="composition_count">Contenido (%1$d categorías)</string>
+    <string name="composition_count">Contenido (%1$d)</string>
     <string name="catalog_back">Atrás</string>
     <string name="catalog_list">Lista</string>
     <string name="catalog_finish">Finalizar</string>
@@ -244,7 +244,7 @@
     <string name="report_composition_by_cyclic_client">Contenido por cliente de la lista cíclica</string>
     <string name="report_cyclic_client_composition">%1$s: %2$s</string>
     <string name="composition_client">Contenido: %1$s</string>
-    <string name="composition_stats">Categorías: %1$d · Cantidad: %2$d</string>
+    <string name="composition_stats">Tipos de producto: %1$d · Cantidad: %2$d</string>
     <string name="catalog_new_product">+ Nuevo producto</string>
     <string name="catalog_product_name">Nombre del producto</string>
     <string name="catalog_report_name">Nombre para el informe (en inglés)</string>
@@ -256,4 +256,7 @@
     <string name="catalog_create_product">Crear</string>
     <string name="catalog_product_duplicate">Este producto ya existe en esta categoría.</string>
     <string name="catalog_sync_hint">El producto se guarda en este dispositivo y se sube durante la sincronización.</string>
+    <string name="box_tare">Peso de la caja vacía (kg)</string>
+    <string name="tare_value">Peso de la caja: %1$s kg</string>
+    <string name="box_saved">Ajustes de caja guardados</string>
 </resources>

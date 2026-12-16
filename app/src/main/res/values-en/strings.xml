@@ -226,7 +226,7 @@
     <string name="privacy_changes_body">If data handling changes, this policy will be updated and a new effective date will be shown in the app and online version.</string>
     <string name="privacy_open_online">Open current policy online</string>
 
-    <string name="composition_count">Contents (%1$d categories)</string>
+    <string name="composition_count">Contents (%1$d)</string>
     <string name="catalog_back">Back</string>
     <string name="catalog_list">List</string>
     <string name="catalog_finish">Finish</string>
@@ -245,7 +245,7 @@
     <string name="report_composition_by_cyclic_client">Contents by cyclic-list client</string>
     <string name="report_cyclic_client_composition">%1$s: %2$s</string>
     <string name="composition_client">Contents: %1$s</string>
-    <string name="composition_stats">Categories: %1$d · Quantity: %2$d</string>
+    <string name="composition_stats">Product types: %1$d · Quantity: %2$d</string>
     <string name="catalog_new_product">+ New product</string>
     <string name="catalog_product_name">Product name</string>
     <string name="catalog_report_name">Report name (English)</string>
@@ -257,4 +257,7 @@
     <string name="catalog_create_product">Create</string>
     <string name="catalog_product_duplicate">This product already exists in this category.</string>
     <string name="catalog_sync_hint">The product is saved on this device and uploaded during synchronization.</string>
+    <string name="box_tare">Empty box weight (kg)</string>
+    <string name="tare_value">Box weight: %1$s kg</string>
+    <string name="box_saved">Box settings saved</string>
 </resources>

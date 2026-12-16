@@ -148,7 +148,7 @@ object PrintHelper {
 
 ^FO60,735^A0N,44,44^FDSizes: $sizes cm^FS
 
-^FO70,825^BQN,2,8^FDLA,$boxNumber^FS
+^FO70,825^BQN,2,9^FDLA,$boxNumber^FS
 ^FO315,1055^A0N,34,34^FD$appName^FS
 ^FO315,1105^A0N,27,27^FDVersion $version^FS
 ^FO315,1145^A0N,27,27^FD$developer^FS

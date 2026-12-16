@@ -38,6 +38,7 @@ import kotlinx.coroutines.launch
 data class CompletionState(
     val order: PackingOrder? = null,
     val positions: List<OrderPosition> = emptyList(),
+    val tareKg: Float = 0f,
     val boxL: String = "",
     val boxW: String = "",
     val boxH: String = "",
@@ -46,7 +47,7 @@ data class CompletionState(
     val isLoading: Boolean = true,
     val isSaved: Boolean = false
 ) {
-    val totalWeight: Float get() = positions.sumOf { it.weightKg.toDouble() }.toFloat()
+    val totalWeight: Float get() = (positions.sumOf { it.weightKg.toDouble() } + tareKg).toFloat()
 }
 
 class OrderCompletionViewModel(
@@ -66,35 +67,21 @@ class OrderCompletionViewModel(
             val defH  = prefs.getString("box_h", "45") ?: "45"
             _state.update { it.copy(
                 order     = order,
+                tareKg = prefs.getFloat("box_tare_kg", 0f),
                 boxL      = if (order != null && order.boxLength > 0) order.boxLength.toInt().toString() else defL,
                 boxW      = if (order != null && order.boxWidth  > 0) order.boxWidth.toInt().toString()  else defW,
                 boxH      = if (order != null && order.boxHeight > 0) order.boxHeight.toInt().toString() else defH,
                 batchNumber = BatchNumber.digits(order?.batchNumber.orEmpty()),
                 previousBatchNumber = prefs.getString("last_batch_number", "").orEmpty(),
-                isLoading = false
+
             )}
             repo.getPositionsForOrder(orderId).collect { positions ->
-                _state.update { it.copy(positions = positions) }
+                _state.update { it.copy(positions = positions, isLoading = false) }
             }
         }
     }
 
-    fun setBoxL(v: String) = _state.update { it.copy(boxL = v) }
-    fun setBoxW(v: String) = _state.update { it.copy(boxW = v) }
-    fun setBoxH(v: String) = _state.update { it.copy(boxH = v) }
     fun setBatchNumber(v: String) = _state.update { it.copy(batchNumber = BatchNumber.digits(v)) }
-
-    fun applyDefault() = _state.update { it.copy(
-        boxL = prefs.getString("box_l", "70") ?: "70",
-        boxW = prefs.getString("box_w", "50") ?: "50",
-        boxH = prefs.getString("box_h", "45") ?: "45"
-    )}
-
-    fun saveDefault() {
-        val s = _state.value
-        prefs.edit().putString("box_l", s.boxL).putString("box_w", s.boxW)
-            .putString("box_h", s.boxH).apply()
-    }
 
     suspend fun deletePosition(pos: OrderPosition) = repo.deletePosition(pos)
 
@@ -239,7 +226,7 @@ fun OrderCompletionScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    enabled = !isFinishing && !state.isSaved,
+                    enabled = !state.isLoading && !isFinishing && !state.isSaved,
                     colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.secondary)
                 ) {
                     Icon(Icons.Default.CheckCircle, null)
@@ -321,34 +308,10 @@ fun OrderCompletionScreen(
                                 }
                             }
                         )
-                        Text(stringResource(R.string.box_size), fontWeight = FontWeight.Bold)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            DimField(stringResource(R.string.box_l), state.boxL, vm::setBoxL, Modifier.weight(1f))
-                            DimField(stringResource(R.string.box_w), state.boxW, vm::setBoxW, Modifier.weight(1f))
-                            DimField(stringResource(R.string.box_h), state.boxH, vm::setBoxH, Modifier.weight(1f))
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(shape = MaterialTheme.shapes.medium, onClick = { vm.applyDefault() }, modifier = Modifier.weight(1f)) {
-                                Icon(Icons.Default.RestartAlt, null, Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(stringResource(R.string.apply_default), fontSize = 13.sp)
-                            }
-                            OutlinedButton(shape = MaterialTheme.shapes.medium,
-                                onClick = {
-                                    vm.saveDefault()
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            context.getString(R.string.default_saved)
-                                        )
-                                    }
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(Icons.Default.Save, null, Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(stringResource(R.string.save_as_default), fontSize = 13.sp)
-                            }
-                        }
+                        Text(stringResource(R.string.box_label, state.boxL.toIntOrNull() ?: 0,
+                            state.boxW.toIntOrNull() ?: 0, state.boxH.toIntOrNull() ?: 0))
+                        Text(stringResource(R.string.tare_value, "%.3f".format(state.tareKg)))
+
                     }
                 }
             }
@@ -445,14 +408,4 @@ fun OrderCompletionScreen(
             }
         )
     }
-}
-
-@Composable
-private fun DimField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier) {
-    OutlinedTextField(
-        value = value, onValueChange = onChange,
-        label = { Text(label) },
-        modifier = modifier, singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-    )
 }

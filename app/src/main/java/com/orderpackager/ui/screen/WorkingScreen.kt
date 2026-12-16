@@ -198,7 +198,7 @@ fun WorkingScreen(
                 enabled = state.currentItem != null,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
             ) {
-                Text(stringResource(R.string.composition_count, Composition.categoryCount(state.composition)))
+                Text(stringResource(R.string.composition_count, Composition.productTypeCount(state.composition)))
             }
 
             // ─── Вес ──────────────────────────────────────────────────────────

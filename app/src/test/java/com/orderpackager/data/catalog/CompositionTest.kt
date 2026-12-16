@@ -12,10 +12,10 @@ class CompositionTest {
         id, unit, if (unit == "pair") "pairs" else "pcs", 10, false, "built_in"
     )
 
-    @Test fun `count categories not products or quantities`() {
+    @Test fun `count distinct product IDs across categories`() {
         val items = listOf(CompositionItem(product("coat"), 4), CompositionItem(product("shirt"), 7),
             CompositionItem(product("shoe", "footwear", "pair"), 2))
-        assertEquals(2, Composition.categoryCount(items))
+        assertEquals(3, Composition.productTypeCount(items + items.first()))
         assertEquals(items, Composition.decode(Composition.encode(items)))
     }
 
@@ -61,7 +61,7 @@ class CompositionTest {
     }
 
     @Test fun `empty and removed items do not contribute to totals`() {
-        assertEquals(0, Composition.categoryCount(emptyList()))
+        assertEquals(0, Composition.productTypeCount(emptyList()))
         assertTrue(CompositionReport.totals(listOf(emptyList())).isEmpty())
         assertTrue(Composition.decode(Composition.encode(listOf(CompositionItem(product("coat"), 0)))).isEmpty())
     }
