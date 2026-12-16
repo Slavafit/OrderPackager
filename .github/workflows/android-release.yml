@@ -1,6 +1,11 @@
 name: Build signed Android release
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - app/build.gradle.kts
+      - .github/workflows/android-release.yml
   workflow_dispatch:
     inputs:
       publish_to_play:
@@ -14,10 +19,43 @@ permissions:
 
 concurrency:
   group: order-packager-release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  version_check:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: check
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          version_code() {
+            git show "$1:app/build.gradle.kts" | awk '$1 == "versionCode" && $2 == "=" {print $3}'
+          }
+          old=$(version_code "$BEFORE")
+          new=$(version_code "$GITHUB_SHA")
+          [[ "$old" =~ ^[0-9]+$ && "$new" =~ ^[0-9]+$ ]]
+          # First automated release after the v1.28 merge.
+          if (( new > old )) || [[ "$BEFORE" == "bb4717ac506d987bd84405f21d305103ee6c73a4" && "$new" == 26 ]]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping unchanged or lower versionCode ($old -> $new)"
+          fi
+
   build:
+    needs: version_check
+    if: needs.version_check.outputs.build == 'true'
     name: Test and build signed AAB
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -94,7 +132,7 @@ jobs:
           retention-days: 30
 
       - name: Validate Google Play service account
-        if: inputs.publish_to_play
+        if: github.event_name == 'push' || inputs.publish_to_play
         env:
           SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -102,7 +140,7 @@ jobs:
           printf '%s' "$SERVICE_ACCOUNT_JSON" | jq -e '.type == "service_account" and (.client_email | type == "string") and (.private_key | type == "string")' >/dev/null
 
       - name: Upload AAB to Google Play internal testing
-        if: inputs.publish_to_play
+        if: github.event_name == 'push' || inputs.publish_to_play
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}

@@ -73,12 +73,14 @@ RELEASE_KEY_PASSWORD=пароль_ключа
 
 ## GitHub Actions
 
-Workflow `.github/workflows/android-release.yml` запускает тесты и собирает
-подписанный AAB только по ручному запуску: **Actions → Build signed Android release → Run workflow**.
-Выберите ветку `main`. Для сборки без отправки оставьте `publish_to_play` выключенным.
-Для отправки во внутреннее тестирование включите `publish_to_play`.
-Перед первым запуском настройте ключ подписи и параметры приложения; автоматического
-запуска при push нет. `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` нужен только для отправки в Google Play.
+При увеличении `versionCode` в `app/build.gradle.kts` в ветке `main` GitHub Actions
+запускает тесты, lint, сборку и проверку подписи AAB, затем отправляет выпуск
+во внутреннее тестирование Google Play. Первый автоматический запуск включает v1.28 (26).
+Изменение только политики конфиденциальности не запускает сборку.
+
+Для ручного запуска выберите **Actions → Build signed Android release → Run workflow**.
+Оставьте `publish_to_play` выключенным для сборки без отправки. Включайте его
+только для ещё не загруженного кода версии. Для отправки требуется `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`.
 
 В **Settings → Secrets and variables → Actions** должны находиться секреты:
 
