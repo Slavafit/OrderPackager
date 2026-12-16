@@ -28,7 +28,6 @@ object ShareHelper {
         sb.appendLine(context.getString(R.string.report_date, date))
         sb.appendLine("──────────────────")
 
-        sb.appendLine(context.getString(R.string.report_composition_by_cyclic_client))
         sb.appendLine(buildCompositionByCyclicClient(context, positions))
 
         sb.appendLine("─────────────────")

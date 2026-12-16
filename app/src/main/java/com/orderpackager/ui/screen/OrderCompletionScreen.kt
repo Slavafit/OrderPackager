@@ -47,6 +47,8 @@ data class CompletionState(
     val isLoading: Boolean = true,
     val isSaved: Boolean = false
 ) {
+    val validDimensions: Boolean
+        get() = listOf(boxL, boxW, boxH).all { (it.toIntOrNull() ?: 0) > 0 }
     val totalWeight: Float get() = (positions.sumOf { it.weightKg.toDouble() } + tareKg).toFloat()
 }
 
@@ -80,6 +82,10 @@ class OrderCompletionViewModel(
             }
         }
     }
+
+    fun setBoxL(value: String) = _state.update { it.copy(boxL = value) }
+    fun setBoxW(value: String) = _state.update { it.copy(boxW = value) }
+    fun setBoxH(value: String) = _state.update { it.copy(boxH = value) }
 
     fun setBatchNumber(v: String) = _state.update { it.copy(batchNumber = BatchNumber.digits(v)) }
 
@@ -226,7 +232,7 @@ fun OrderCompletionScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    enabled = !state.isLoading && !isFinishing && !state.isSaved,
+                    enabled = state.validDimensions && !state.isLoading && !isFinishing && !state.isSaved,
                     colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.secondary)
                 ) {
                     Icon(Icons.Default.CheckCircle, null)
@@ -308,8 +314,13 @@ fun OrderCompletionScreen(
                                 }
                             }
                         )
-                        Text(stringResource(R.string.box_label, state.boxL.toIntOrNull() ?: 0,
-                            state.boxW.toIntOrNull() ?: 0, state.boxH.toIntOrNull() ?: 0))
+                        Text(stringResource(R.string.box_size), fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val editable = !isFinishing && !state.isSaved
+                            BoxDimension(stringResource(R.string.box_l), state.boxL, vm::setBoxL, editable, Modifier.weight(1f))
+                            BoxDimension(stringResource(R.string.box_w), state.boxW, vm::setBoxW, editable, Modifier.weight(1f))
+                            BoxDimension(stringResource(R.string.box_h), state.boxH, vm::setBoxH, editable, Modifier.weight(1f))
+                        }
                         Text(stringResource(R.string.tare_value, "%.3f".format(state.tareKg)))
 
                     }
@@ -408,4 +419,24 @@ fun OrderCompletionScreen(
             }
         )
     }
+}
+
+@Composable
+private fun BoxDimension(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    enabled: Boolean,
+    modifier: Modifier
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { input -> if (input.all { it in '0'..'9' }) onChange(input) },
+        modifier = modifier,
+        enabled = enabled,
+        label = { Text(label) },
+        singleLine = true,
+        isError = (value.toIntOrNull() ?: 0) <= 0,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+    )
 }
