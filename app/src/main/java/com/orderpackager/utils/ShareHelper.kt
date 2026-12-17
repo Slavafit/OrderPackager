@@ -69,7 +69,7 @@ object ShareHelper {
             context.getString(R.string.report_cyclic_client_composition, name, contents)
         },
         compositionText = { buildComposition(context, it) }
-    ).joinToString("\n").ifBlank { context.getString(R.string.catalog_empty) }
+    ).joinToString("\n\n").ifBlank { context.getString(R.string.catalog_empty) }
 
     internal fun cyclicClientCompositions(
         positions: List<OrderPosition>,
@@ -78,7 +78,7 @@ object ShareHelper {
         compositionText: (OrderPosition) -> String
     ): List<String> = positions.map { position ->
         val nameAndWeight = "${position.cyclicItemName} — ${formatWeight(position.weightKg)}"
-        formatLine(nameAndWeight, compositionText(position))
+        formatLine(nameAndWeight, "\n" + compositionText(position))
     }
 
     fun share(context: Context, text: String) {
@@ -100,6 +100,6 @@ object ShareHelper {
         if (pos.hasBags) parts += context.getString(R.string.content_bags)
         if (pos.hasOther && pos.otherText.isNotBlank()) parts += context.getString(R.string.content_other_value, pos.otherText)
         else if (pos.hasOther) parts += context.getString(R.string.content_other)
-        return if (parts.isEmpty()) "—" else parts.joinToString(", ")
+        return if (parts.isEmpty()) "—" else parts.joinToString("\n")
     }
 }

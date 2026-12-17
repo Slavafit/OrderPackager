@@ -15,6 +15,7 @@ class CompositionTest {
     @Test fun `count distinct product IDs across categories`() {
         val items = listOf(CompositionItem(product("coat"), 4), CompositionItem(product("shirt"), 7),
             CompositionItem(product("shoe", "footwear", "pair"), 2))
+        assertEquals("coat — 4 pcs\nshirt — 7 pcs\nshoe — 2 pairs", Composition.text(items, "en"))
         assertEquals(3, Composition.productTypeCount(items + items.first()))
         assertEquals(items, Composition.decode(Composition.encode(items)))
     }

@@ -15,7 +15,7 @@ class ReportCompositionTest {
                 cyclicItemId = 101,
                 cyclicItemName = "Garcia",
                 weightKg = 2.5f,
-                otherText = "coats"
+                otherText = "coats\nshirts"
             ),
             OrderPosition(
                 id = 2,
@@ -35,9 +35,9 @@ class ReportCompositionTest {
         )
 
         assertEquals(listOf(
-            "Garcia — 2.50 kg: coats",
-            "Lopez — 1.25 kg: shoes",
-            "Lopez — 0.00 kg: shoes"
+            "Garcia — 2.50 kg: \ncoats\nshirts",
+            "Lopez — 1.25 kg: \nshoes",
+            "Lopez — 0.00 kg: \nshoes"
         ), rows)
     }
 }
