@@ -1,6 +1,10 @@
 package com.orderpackager.ui.screen
 
 import android.content.Context
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -38,7 +42,7 @@ import kotlinx.coroutines.launch
 data class CompletionState(
     val order: PackingOrder? = null,
     val positions: List<OrderPosition> = emptyList(),
-    val tareKg: Float = 0f,
+    val tareText: String = "0",
     val boxL: String = "",
     val boxW: String = "",
     val boxH: String = "",
@@ -47,9 +51,10 @@ data class CompletionState(
     val isLoading: Boolean = true,
     val isSaved: Boolean = false
 ) {
+    val tareKg: Float? get() = tareText.replace(',', '.').toFloatOrNull()?.takeIf { it.isFinite() && it >= 0f }
     val validDimensions: Boolean
         get() = listOf(boxL, boxW, boxH).all { (it.toIntOrNull() ?: 0) > 0 }
-    val totalWeight: Float get() = (positions.sumOf { it.weightKg.toDouble() } + tareKg).toFloat()
+    val totalWeight: Float get() = (positions.sumOf { it.weightKg.toDouble() } + (tareKg ?: 0f)).toFloat()
 }
 
 class OrderCompletionViewModel(
@@ -69,7 +74,7 @@ class OrderCompletionViewModel(
             val defH  = prefs.getString("box_h", "45") ?: "45"
             _state.update { it.copy(
                 order     = order,
-                tareKg = prefs.getFloat("box_tare_kg", 0f),
+                tareText = prefs.getFloat("order_tare_kg_$orderId", prefs.getFloat("box_tare_kg", 0f)).toString(),
                 boxL      = if (order != null && order.boxLength > 0) order.boxLength.toInt().toString() else defL,
                 boxW      = if (order != null && order.boxWidth  > 0) order.boxWidth.toInt().toString()  else defW,
                 boxH      = if (order != null && order.boxHeight > 0) order.boxHeight.toInt().toString() else defH,
@@ -83,6 +88,7 @@ class OrderCompletionViewModel(
         }
     }
 
+    fun setTare(value: String) = _state.update { it.copy(tareText = value) }
     fun setBoxL(value: String) = _state.update { it.copy(boxL = value) }
     fun setBoxW(value: String) = _state.update { it.copy(boxW = value) }
     fun setBoxH(value: String) = _state.update { it.copy(boxH = value) }
@@ -96,7 +102,8 @@ class OrderCompletionViewModel(
         val order = s.order ?: return
         val updatedOrder = order.withCurrentBox(s)
         repo.updateOrder(updatedOrder.copy(isCompleted = true))
-        prefs.edit().putString("last_batch_number", updatedOrder.batchNumber).apply()
+        prefs.edit().putString("last_batch_number", updatedOrder.batchNumber)
+            .putFloat("order_tare_kg_$orderId", checkNotNull(s.tareKg)).apply()
         _state.update { it.copy(order = updatedOrder.copy(isCompleted = true), isSaved = true) }
     }
 
@@ -232,7 +239,7 @@ fun OrderCompletionScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    enabled = state.validDimensions && !state.isLoading && !isFinishing && !state.isSaved,
+                    enabled = state.tareKg != null && state.validDimensions && !state.isLoading && !isFinishing && !state.isSaved,
                     colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.secondary)
                 ) {
                     Icon(Icons.Default.CheckCircle, null)
@@ -321,7 +328,16 @@ fun OrderCompletionScreen(
                             BoxDimension(stringResource(R.string.box_w), state.boxW, vm::setBoxW, editable, Modifier.weight(1f))
                             BoxDimension(stringResource(R.string.box_h), state.boxH, vm::setBoxH, editable, Modifier.weight(1f))
                         }
-                        Text(stringResource(R.string.tare_value, "%.3f".format(state.tareKg)))
+                        BoxInput(
+                            value = state.tareText,
+                            onValueChange = { if (it.all { c -> c.isDigit() || c == ',' || c == '.' }) vm.setTare(it) },
+                            label = { Text(stringResource(R.string.box_tare)) },
+                            enabled = !isFinishing && !state.isSaved,
+                            isError = state.tareKg == null,
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                        )
 
                     }
                 }
@@ -429,7 +445,7 @@ private fun BoxDimension(
     enabled: Boolean,
     modifier: Modifier
 ) {
-    OutlinedTextField(
+    BoxInput(
         value = value,
         onValueChange = { input -> if (input.all { it in '0'..'9' }) onChange(input) },
         modifier = modifier,
@@ -438,5 +454,38 @@ private fun BoxDimension(
         singleLine = true,
         isError = (value.toIntOrNull() ?: 0) <= 0,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+    )
+}
+
+@Composable
+internal fun BoxInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier,
+    singleLine: Boolean,
+    keyboardOptions: KeyboardOptions,
+    enabled: Boolean = true,
+    isError: Boolean = false
+) {
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    var field by remember { mutableStateOf(TextFieldValue(value)) }
+    LaunchedEffect(focused) {
+        if (focused) field = TextFieldValue(value, TextRange(0, value.length))
+    }
+    OutlinedTextField(
+        value = field.copy(text = value),
+        onValueChange = { next ->
+            field = next
+            if (next.text != value) onValueChange(next.text)
+        },
+        interactionSource = interactions,
+        modifier = modifier,
+        label = label,
+        enabled = enabled,
+        isError = isError,
+        singleLine = singleLine,
+        keyboardOptions = keyboardOptions
     )
 }

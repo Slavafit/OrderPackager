@@ -479,19 +479,19 @@ fun OrderHistoryScreen(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.outline)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
+                    BoxInput(
                         value = editBoxL, onValueChange = { editBoxL = it },
                         label = { Text(stringResource(R.string.box_l)) },
                         modifier = Modifier.weight(1f), singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
-                    OutlinedTextField(
+                    BoxInput(
                         value = editBoxW, onValueChange = { editBoxW = it },
                         label = { Text(stringResource(R.string.box_w)) },
                         modifier = Modifier.weight(1f), singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
-                    OutlinedTextField(
+                    BoxInput(
                         value = editBoxH, onValueChange = { editBoxH = it },
                         label = { Text(stringResource(R.string.box_h)) },
                         modifier = Modifier.weight(1f), singleLine = true,

@@ -310,7 +310,7 @@ private fun BoxSettings(onSaved: (String) -> Unit) {
             DimField(stringResource(R.string.box_w), width, { width = it }, Modifier.weight(1f))
             DimField(stringResource(R.string.box_h), height, { height = it }, Modifier.weight(1f))
         }
-        OutlinedTextField(
+        BoxInput(
             value = tare, onValueChange = { tare = it },
             label = { Text(stringResource(R.string.box_tare)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -329,7 +329,7 @@ private fun BoxSettings(onSaved: (String) -> Unit) {
 
 @Composable
 private fun DimField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier) {
-    OutlinedTextField(
+    BoxInput(
         value = value, onValueChange = onChange,
         label = { Text(label) },
         modifier = modifier, singleLine = true,
