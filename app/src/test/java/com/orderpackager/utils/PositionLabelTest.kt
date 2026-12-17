@@ -10,7 +10,7 @@ class PositionLabelTest {
         val zpl = PrintHelper.buildZpl(
             name = "Position 12",
             weightText = "Weight: 3.25 kg",
-            composition = "Clothes, Shoes",
+            composition = "Clothes, jackets\nShoes",
             compositionTitle = "Contents:",
             date = "11.12.2026 10:30",
             appInfo = "Order Packer v1.24 - Viacheslav Fitlin"
@@ -18,6 +18,8 @@ class PositionLabelTest {
 
         assertTrue(zpl.contains("^FDWeight: 3.25 kg^FS"))
         assertTrue(zpl.contains("^FDContents:^FS"))
+        assertTrue(zpl.contains("^FO40,290^A0N,28,21^FDClothes, jackets^FS"))
+        assertTrue(zpl.contains("^FO40,324^A0N,28,21^FDShoes^FS"))
         assertFalse(zpl.contains("Вес:"))
         assertFalse(zpl.contains("Состав:"))
     }
@@ -35,9 +37,18 @@ class PositionLabelTest {
             appInfo = "Order Packer v1.24 - Viacheslav Fitlin"
         )
 
-        assertTrue(zpl.contains("^FB720,6,8,L,0^FD$composition^FS"))
-        assertTrue(zpl.contains("fragile household items"))
-        assertFalse(zpl.contains("^FO40,360^GB"))
-        assertTrue(zpl.contains("^FO40,590^GB"))
+        val printed = zpl.lines().filter { it.contains("^A0N,28,21^FD") }
+            .joinToString(" ") { it.substringAfter("^FD").substringBefore("^FS") }
+        assertTrue(printed == composition)
+        assertTrue(zpl.contains("^FO40,990^GB"))
+    }
+
+    @Test
+    fun `extra items continue on a numbered label`() {
+        val contents = (1..21).joinToString("\n") { "Product number $it" }
+        val zpl = PrintHelper.buildZpl("A", "3 kg", contents, "Contents", "Date", "App")
+        assertTrue(zpl.contains("^FDContents 1/2^FS"))
+        assertTrue(zpl.contains("^FDContents 2/2^FS"))
+        assertTrue(zpl.contains("^FO40,290^A0N,28,21^FDProduct number 21^FS"))
     }
 }

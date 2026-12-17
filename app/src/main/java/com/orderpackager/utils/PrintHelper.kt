@@ -167,7 +167,7 @@ object PrintHelper {
      *   ширина  = 100мм × 8 dot/мм = 800 dot  → ^PW800
      *   высота  = 150мм × 8 dot/мм = 1200 dot → ^LL1200
      *
-     * Одна этикетка: ^PQ1
+     * Один экземпляр каждой страницы: ^PQ1
      */
     internal fun buildZpl(
         name:        String,
@@ -178,9 +178,26 @@ object PrintHelper {
         appInfo:     String
     ): String {
         val nameShort = normalizeLabelText(name).take(30)
-        val compositionText = normalizeLabelText(composition).take(240)
-
-        return """
+        // Wrap each item separately, keeping commas inside product names.
+        val lines = composition.lineSequence().flatMap { item ->
+            val rows = mutableListOf<String>()
+            var rest = normalizeLabelText(item)
+            while (rest.length > 32) {
+                val end = rest.lastIndexOf(' ', 32).takeIf { it > 0 } ?: 32
+                rows += rest.take(end)
+                rest = rest.drop(end).trimStart()
+            }
+            if (rest.isNotEmpty()) rows += rest
+            rows.asSequence()
+        }.toList().ifEmpty { listOf("—") }
+        val pages = lines.chunked(20)
+        return pages.mapIndexed { index, rows ->
+            val fields = rows.mapIndexed { row, value ->
+                "^FO40,${290 + row * 34}^A0N,28,21^FD$value^FS"
+            }.joinToString("\n")
+            val title = if (pages.size == 1) compositionTitle
+                else "$compositionTitle ${index + 1}/${pages.size}"
+            """
 ^XA
 ^PW800
 ^LL1200
@@ -192,19 +209,20 @@ object PrintHelper {
 
 ^FO40,165^A0N,50,50^FD$weightText^FS
 
-^FO40,240^A0N,40,40^FD$compositionTitle^FS
-^FO40,290^A0N,35,35^FB720,6,8,L,0^FD$compositionText^FS
+^FO40,240^A0N,40,40^FD$title^FS
+$fields
 
-^FO40,590^GB720,3,3^FS
+^FO40,990^GB720,3,3^FS
 
-^FO40,610^A0N,35,35^FD$date^FS
+^FO40,1010^A0N,35,35^FD$date^FS
 
 ^FO40,1100^GB720,2,2^FS
 ^FO40,1120^A0N,28,28^FB720,1,0,C^FD$appInfo^FS
 
 ^PQ1
 ^XZ
-        """.trimIndent()
+            """.trimIndent()
+        }.joinToString("\n")
     }
 
     private fun normalizeLabelText(value: String): String =
