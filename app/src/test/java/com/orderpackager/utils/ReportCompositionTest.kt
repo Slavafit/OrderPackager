@@ -14,6 +14,7 @@ class ReportCompositionTest {
                 orderId = 10,
                 cyclicItemId = 101,
                 cyclicItemName = "Garcia",
+                weightKg = 2.5f,
                 otherText = "coats"
             ),
             OrderPosition(
@@ -21,12 +22,22 @@ class ReportCompositionTest {
                 orderId = 10,
                 cyclicItemId = 102,
                 cyclicItemName = "Lopez",
+                weightKg = 1.25f,
                 otherText = "shoes"
             )
         )
 
-        val rows = ShareHelper.cyclicClientCompositions(positions) { it.otherText }
+        val rows = ShareHelper.cyclicClientCompositions(
+            positions + positions.last().copy(id = 3, cyclicItemId = 103, weightKg = 0f),
+            formatWeight = { "%.2f kg".format(java.util.Locale.US, it) },
+            formatLine = { name, contents -> "$name: $contents" },
+            compositionText = { it.otherText }
+        )
 
-        assertEquals(listOf("Garcia" to "coats", "Lopez" to "shoes"), rows)
+        assertEquals(listOf(
+            "Garcia — 2.50 kg: coats",
+            "Lopez — 1.25 kg: shoes",
+            "Lopez — 0.00 kg: shoes"
+        ), rows)
     }
 }

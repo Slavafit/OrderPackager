@@ -62,20 +62,23 @@ object ShareHelper {
     fun buildCompositionByCyclicClient(
         context: Context,
         positions: List<OrderPosition>
-    ): String = cyclicClientCompositions(positions) { buildComposition(context, it) }
-        .joinToString("\n") { (clientName, composition) ->
-        context.getString(
-            R.string.report_cyclic_client_composition,
-            clientName,
-            composition
-        )
-    }.ifBlank { context.getString(R.string.catalog_empty) }
+    ): String = cyclicClientCompositions(
+        positions,
+        formatWeight = { kg -> context.getString(R.string.weight_kg, "%.2f".format(kg)) },
+        formatLine = { name, contents ->
+            context.getString(R.string.report_cyclic_client_composition, name, contents)
+        },
+        compositionText = { buildComposition(context, it) }
+    ).joinToString("\n").ifBlank { context.getString(R.string.catalog_empty) }
 
     internal fun cyclicClientCompositions(
         positions: List<OrderPosition>,
+        formatWeight: (Float) -> String,
+        formatLine: (String, String) -> String,
         compositionText: (OrderPosition) -> String
-    ): List<Pair<String, String>> = positions.map { position ->
-        position.cyclicItemName to compositionText(position)
+    ): List<String> = positions.map { position ->
+        val nameAndWeight = "${position.cyclicItemName} — ${formatWeight(position.weightKg)}"
+        formatLine(nameAndWeight, compositionText(position))
     }
 
     fun share(context: Context, text: String) {
