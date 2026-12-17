@@ -13,8 +13,11 @@ class BoxLabelTest {
     fun `summary adds tare once for multiple positions`() {
         val first = OrderPosition(orderId = 1, cyclicItemId = 1, cyclicItemName = "A", weightKg = 2f)
         val state = CompletionState(positions = listOf(first, first.copy(cyclicItemId = 2, weightKg = 3f)))
+        assertEquals(null, state.copy(tareText = "").tareKg)
+        assertEquals(null, state.copy(tareText = "-1").tareKg)
+        assertEquals(5.45f, state.copy(tareText = "0.45").totalWeight, 0.001f)
         assertEquals(5f, state.totalWeight, 0.001f)
-        assertEquals(5.45f, state.copy(tareKg = 0.45f).totalWeight, 0.001f)
+        assertEquals(5.45f, state.copy(tareText = "0,45").totalWeight, 0.001f)
     }
 
 

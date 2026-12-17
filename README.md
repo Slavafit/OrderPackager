@@ -2,7 +2,7 @@
 
 Mobile application for fast and convenient order packing at the warehouse.
 
-Current version: **v1.29**.
+Current version: **v1.30**.
 
 ## Project Description
 

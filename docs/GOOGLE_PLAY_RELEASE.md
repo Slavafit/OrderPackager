@@ -3,7 +3,7 @@
 ## Техническое состояние
 
 - Пакет приложения: `com.orderpackager`.
-- Версия: `v1.29`, `versionCode 27`.
+- Версия: `v1.30`, `versionCode 28`.
 - Минимальная версия Android: 8.0 (API 26).
 - Target/compile SDK: API 36.
 - Формат загрузки: Android App Bundle (`.aab`).
@@ -65,7 +65,7 @@ RELEASE_KEY_PASSWORD=пароль_ключа
 
 `app/build/outputs/bundle/release/app-release.aab`
 
-Проверьте на странице **App bundle explorer**, что versionCode равен 27, затем сначала
+Проверьте на странице **App bundle explorer**, что versionCode равен 28, затем сначала
 загрузите сборку в **Internal testing**. После установки из Google Play проверьте
 печать, весы, завершение заказа и облачную синхронизацию.
 
